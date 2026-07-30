@@ -39,8 +39,10 @@ export const Route = createFileRoute("/")({
         content:
           "Virtual card issuing, multi-currency wallets, manual deposit and withdrawal gateways, and compliance-grade KYC.",
       },
+      { property: "og:image", content: "/ogimage.png" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "/ogimage.png" },
     ],
   }),
   component: LandingPage,

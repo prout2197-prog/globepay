@@ -85,7 +85,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#062a20" },
       { property: "og:site_name", content: "Global Next Pay" },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "/ogimage.png" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "/ogimage.png" },
     ],
     links: [
       {
@@ -99,6 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&family=Epilogue:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,
