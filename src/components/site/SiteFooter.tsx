@@ -15,6 +15,8 @@ const COLUMNS = [
     title: "Company",
     links: [
       { to: "/about", label: "About us" },
+      { to: "/careers", label: "Careers" },
+      { to: "/faqs", label: "FAQs" },
       { to: "/contact", label: "Contact" },
     ],
   },

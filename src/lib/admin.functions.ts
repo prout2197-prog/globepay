@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { formatCents } from "@/lib/money";
 import type { Database } from "@/integrations/supabase/types";
 
 export type AdminTransaction = Database["public"]["Tables"]["transactions"]["Row"];
@@ -160,6 +161,33 @@ export const adminAdjustWallet = createServerFn({ method: "POST" })
       _reason: data.reason ?? undefined,
     });
     if (error) throw new Error(error.message);
+
+    // Send email notification via Resend
+    try {
+      const { data: profile } = await context.supabase.from("profiles").select("email, full_name").eq("id", data.user_id).single();
+      if (profile?.email) {
+        const type = data.amount_cents > 0 ? "credited to" : "debited from";
+        const absAmount = formatCents(Math.abs(data.amount_cents));
+        const html = `
+          <div style="font-family: sans-serif; padding: 20px; color: #1f2937; line-height: 1.6;">
+            <h2 style="color: #047857; margin-bottom: 16px;">Wallet Update</h2>
+            <p>Hello ${profile.full_name || "Member"},</p>
+            <p>An amount of <strong>${absAmount}</strong> has been ${type} your wallet account.</p>
+            ${data.reason ? `<p><strong>Reason:</strong> ${data.reason}</p>` : ""}
+            <p style="margin-top: 24px; font-size: 11px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 12px;">This is a system transaction receipt from Global Next Pay.</p>
+          </div>
+        `;
+        const { sendTransactionEmail } = await import("./email");
+        await sendTransactionEmail({
+          to: profile.email,
+          subject: `Wallet Update: ${absAmount} ${data.amount_cents > 0 ? "Credited" : "Debited"}`,
+          html,
+        });
+      }
+    } catch (err) {
+      console.error("[Email Notification Failure] Failed to send adjustment notification:", err);
+    }
+
     return wallet;
   });
 
@@ -239,6 +267,33 @@ export const adminReviewTransaction = createServerFn({ method: "POST" })
       _admin_note: data.admin_note ?? undefined,
     });
     if (error) throw new Error(error.message);
+
+    // Send email notification via Resend
+    try {
+      if (row?.user_id) {
+        const { data: profile } = await context.supabase.from("profiles").select("email, full_name").eq("id", row.user_id).single();
+        if (profile?.email) {
+          const isApproved = data.decision === "approved";
+          const subject = `Transaction ${isApproved ? "Approved" : "Rejected"}`;
+          const amountStr = formatCents(Number(row.amount_cents), row.currency);
+          const html = `
+            <div style="font-family: sans-serif; padding: 20px; color: #1f2937; line-height: 1.6;">
+              <h2 style="color: ${isApproved ? "#047857" : "#dc2626"}; margin-bottom: 16px;">Transaction Status Update</h2>
+              <p>Hello ${profile.full_name || "Member"},</p>
+              <p>Your transaction request for <strong>${amountStr}</strong> has been <strong>${isApproved ? "Approved & Completed" : "Rejected"}</strong>.</p>
+              ${row.reference ? `<p><strong>Reference:</strong> <code>${row.reference}</code></p>` : ""}
+              ${data.admin_note ? `<p><strong>Note:</strong> ${data.admin_note}</p>` : ""}
+              <p style="margin-top: 24px; font-size: 11px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 12px;">Thank you,<br>Global Next Pay Treasury Team</p>
+            </div>
+          `;
+          const { sendTransactionEmail } = await import("./email");
+          await sendTransactionEmail({ to: profile.email, subject, html });
+        }
+      }
+    } catch (err) {
+      console.error("[Email Notification Failure] Failed to send transaction review notification:", err);
+    }
+
     return row;
   });
 
@@ -276,6 +331,31 @@ export const adminReviewKyc = createServerFn({ method: "POST" })
       _notes: data.notes ?? undefined,
     });
     if (error) throw new Error(error.message);
+
+    // Send email notification via Resend
+    try {
+      if (row?.user_id) {
+        const { data: profile } = await context.supabase.from("profiles").select("email, full_name").eq("id", row.user_id).single();
+        if (profile?.email) {
+          const isApproved = data.decision === "approved";
+          const subject = isApproved ? "Verification Approved" : "Verification Action Required";
+          const html = `
+            <div style="font-family: sans-serif; padding: 20px; color: #1f2937; line-height: 1.6;">
+              <h2 style="color: ${isApproved ? "#047857" : "#dc2626"}; margin-bottom: 16px;">Identity Verification Update</h2>
+              <p>Hello ${profile.full_name || "Member"},</p>
+              <p>Your identity verification request has been <strong>${data.decision}</strong>.</p>
+              ${data.notes ? `<p><strong>Reviewer Notes:</strong> ${data.notes}</p>` : ""}
+              <p style="margin-top: 24px; font-size: 11px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 12px;">Thank you,<br>Global Next Pay Compliance Team</p>
+            </div>
+          `;
+          const { sendTransactionEmail } = await import("./email");
+          await sendTransactionEmail({ to: profile.email, subject, html });
+        }
+      }
+    } catch (err) {
+      console.error("[Email Notification Failure] Failed to send KYC review notification:", err);
+    }
+
     return row;
   });
 
@@ -459,6 +539,16 @@ const settingsSchema = z.object({
     withdrawal_percent: z.number().min(0).max(100),
     transfer_percent: z.number().min(0).max(100),
     deposit_percent: z.number().min(0).max(100),
+  }),
+  captcha: z.object({
+    enabled: z.boolean(),
+    site_key: z.string().trim().optional().nullable(),
+    secret_key: z.string().trim().optional().nullable(),
+  }),
+  cookies: z.object({
+    consent_enabled: z.boolean(),
+    privacy_policy_url: z.string().trim().optional().nullable(),
+    expiry_days: z.number().int().min(1).max(365),
   }),
 });
 

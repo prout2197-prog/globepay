@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as CardsRouteImport } from './routes/cards'
+import { Route as CareersRouteImport } from './routes/careers'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FaqsRouteImport } from './routes/faqs'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
@@ -57,9 +59,19 @@ const CardsRoute = CardsRouteImport.update({
   path: '/cards',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CareersRoute = CareersRouteImport.update({
+  id: '/careers',
+  path: '/careers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqsRoute = FaqsRouteImport.update({
+  id: '/faqs',
+  path: '/faqs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FeaturesRoute = FeaturesRouteImport.update({
@@ -207,7 +219,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/cards': typeof CardsRoute
+  '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
+  '/faqs': typeof FaqsRoute
   '/features': typeof FeaturesRoute
   '/pricing': typeof PricingRoute
   '/admin/cards': typeof AdminCardsRoute
@@ -241,7 +255,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/cards': typeof CardsRoute
+  '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
+  '/faqs': typeof FaqsRoute
   '/features': typeof FeaturesRoute
   '/pricing': typeof PricingRoute
   '/admin/cards': typeof AdminCardsRoute
@@ -276,7 +292,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/cards': typeof CardsRoute
+  '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
+  '/faqs': typeof FaqsRoute
   '/features': typeof FeaturesRoute
   '/pricing': typeof PricingRoute
   '/admin/cards': typeof AdminCardsRoute
@@ -312,7 +330,9 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/cards'
+    | '/careers'
     | '/contact'
+    | '/faqs'
     | '/features'
     | '/pricing'
     | '/admin/cards'
@@ -346,7 +366,9 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/cards'
+    | '/careers'
     | '/contact'
+    | '/faqs'
     | '/features'
     | '/pricing'
     | '/admin/cards'
@@ -380,7 +402,9 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/cards'
+    | '/careers'
     | '/contact'
+    | '/faqs'
     | '/features'
     | '/pricing'
     | '/admin/cards'
@@ -415,7 +439,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   CardsRoute: typeof CardsRoute
+  CareersRoute: typeof CareersRoute
   ContactRoute: typeof ContactRoute
+  FaqsRoute: typeof FaqsRoute
   FeaturesRoute: typeof FeaturesRoute
   PricingRoute: typeof PricingRoute
   AdminCardsRoute: typeof AdminCardsRoute
@@ -469,11 +495,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CardsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/careers': {
+      id: '/careers'
+      path: '/careers'
+      fullPath: '/careers'
+      preLoaderRoute: typeof CareersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faqs': {
+      id: '/faqs'
+      path: '/faqs'
+      fullPath: '/faqs'
+      preLoaderRoute: typeof FaqsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/features': {
@@ -679,7 +719,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   CardsRoute: CardsRoute,
+  CareersRoute: CareersRoute,
   ContactRoute: ContactRoute,
+  FaqsRoute: FaqsRoute,
   FeaturesRoute: FeaturesRoute,
   PricingRoute: PricingRoute,
   AdminCardsRoute: AdminCardsRoute,

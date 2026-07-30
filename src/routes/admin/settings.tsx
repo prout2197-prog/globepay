@@ -80,6 +80,44 @@ function SettingsPage() {
             <Field label="Transfer" value={String(form.fees.transfer_percent)} onChange={(v) => setForm({ ...form, fees: { ...form.fees, transfer_percent: Number(v) || 0 } })} />
           </Section>
 
+          <Section title="Security (Captcha)">
+            <ToggleField
+              label="Enable Captcha"
+              checked={form.captcha?.enabled ?? false}
+              onChange={(v) => setForm({ ...form, captcha: { ...(form.captcha ?? { site_key: "", secret_key: "" }), enabled: v } })}
+            />
+            <div className="hidden sm:block"></div>
+            <Field
+              label="Site Key"
+              value={form.captcha?.site_key ?? ""}
+              onChange={(v) => setForm({ ...form, captcha: { ...(form.captcha ?? { enabled: false, secret_key: "" }), site_key: v } })}
+            />
+            <Field
+              label="Secret Key"
+              value={form.captcha?.secret_key ?? ""}
+              onChange={(v) => setForm({ ...form, captcha: { ...(form.captcha ?? { enabled: false, site_key: "" }), secret_key: v } })}
+            />
+          </Section>
+
+          <Section title="Compliance (Cookies)">
+            <ToggleField
+              label="Enable Cookie Banner"
+              checked={form.cookies?.consent_enabled ?? false}
+              onChange={(v) => setForm({ ...form, cookies: { ...(form.cookies ?? { privacy_policy_url: "", expiry_days: 30 }), consent_enabled: v } })}
+            />
+            <div className="hidden sm:block"></div>
+            <Field
+              label="Privacy Policy URL"
+              value={form.cookies?.privacy_policy_url ?? ""}
+              onChange={(v) => setForm({ ...form, cookies: { ...(form.cookies ?? { consent_enabled: false, expiry_days: 30 }), privacy_policy_url: v } })}
+            />
+            <Field
+              label="Consent Expiry (Days)"
+              value={String(form.cookies?.expiry_days ?? 30)}
+              onChange={(v) => setForm({ ...form, cookies: { ...(form.cookies ?? { consent_enabled: false, privacy_policy_url: "" }), expiry_days: Number(v) || 30 } })}
+            />
+          </Section>
+
           <Button variant="gilt" size="lg" onClick={submit}>
             Save settings
           </Button>
@@ -104,6 +142,22 @@ function Field({ label, value, onChange }: { label: string; value: string; onCha
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
       <Input id={id} value={value} onChange={(e) => onChange(e.target.value)} className="focus-visible:ring-2 focus-visible:ring-gold" />
+    </div>
+  );
+}
+
+function ToggleField({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  const id = useId();
+  return (
+    <div className="flex items-center justify-between rounded-lg border border-border/50 bg-black/20 p-3">
+      <Label htmlFor={id} className="cursor-pointer select-none text-sm">{label}</Label>
+      <input
+        id={id}
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="h-4 w-4 rounded border-border text-gold focus:ring-gold focus:ring-offset-0 bg-transparent"
+      />
     </div>
   );
 }

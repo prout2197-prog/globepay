@@ -1,0 +1,17 @@
+{
+  "name": "globalnextpay",
+  "compatibility_date": "2026-07-30",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": ".output/server/index.mjs",
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".output/public"
+  },
+  "vars": {
+    "SUPABASE_URL": "https://gffefnslvotpubpwtjvd.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_VxHKB17iJRFmLFhGXEc1MA_usn9hkCd",
+    "VITE_SUPABASE_URL": "https://gffefnslvotpubpwtjvd.supabase.co",
+    "VITE_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_VxHKB17iJRFmLFhGXEc1MA_usn9hkCd",
+    "SUPABASE_SERVICE_ROLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdmZmVmbnNsdm90cHVicHd0anZkIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTM3OTE5MiwiZXhwIjoyMTAwOTU1MTkyfQ.KlN9xMvMgYf7mJqtxBN--O5hyS4oUafFghWW9kdPLtg"
+  }
+}

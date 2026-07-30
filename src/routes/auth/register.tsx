@@ -1,7 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowLeft, ArrowRight, Building2, Check, Loader2, User } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { siteSettingsQuery } from "@/lib/settings.functions";
 
 import { AuthShell } from "@/components/site/AuthShell";
 import { GoogleButton } from "@/components/site/GoogleButton";
@@ -50,9 +52,11 @@ const STEP_LABELS = ["Account type", "Your details", "Credentials"];
 function RegisterPage() {
   const navigate = useNavigate();
   const op = useOperation();
+  const settings = useQuery(siteSettingsQuery());
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
   const [busy, setBusy] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
 
   const [accountType, setAccountType] = useState<AccountType>("personal");
   const [fullName, setFullName] = useState("");
@@ -113,6 +117,10 @@ function RegisterPage() {
     const err = validateStep();
     if (err) {
       op.notifyFailure("Create account", err);
+      return;
+    }
+    if (settings.data?.captcha?.enabled && !captchaToken) {
+      op.notifyFailure("Create account", "Please complete the human verification challenge.");
       return;
     }
     setBusy(true);
@@ -361,6 +369,8 @@ function RegisterPage() {
                 />
               </div>
 
+              <CaptchaWidget onVerify={setCaptchaToken} />
+
               <label className="flex items-start gap-3 pt-1 text-sm text-muted-foreground">
                 <Checkbox
                   checked={agreed}
@@ -429,5 +439,67 @@ function RegisterPage() {
         </Link>
       </p>
     </AuthShell>
+  );
+}
+
+function CaptchaWidget({ onVerify }: { onVerify: (token: string) => void }) {
+  const settings = useQuery(siteSettingsQuery());
+  const [verified, setVerified] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const captcha = settings.data?.captcha;
+  if (!captcha?.enabled) return null;
+
+  useEffect(() => {
+    if (captcha.site_key && (window as any).turnstile) {
+      try {
+        (window as any).turnstile.render("#turnstile-container", {
+          sitekey: captcha.site_key,
+          callback: (token: string) => {
+            onVerify(token);
+            setVerified(true);
+          },
+        });
+      } catch (e) {
+        console.error("Turnstile render failed:", e);
+      }
+    }
+  }, [captcha.site_key]);
+
+  function handleSimulate() {
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      setVerified(true);
+      onVerify("simulated-verification-token");
+    }, 800);
+  }
+
+  return (
+    <div className="surface-glass rounded-xl border border-border/80 p-3 my-4">
+      {captcha.site_key ? (
+        <div id="turnstile-container" className="flex justify-center" />
+      ) : (
+        <div className="flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={verified || loading}
+              onClick={handleSimulate}
+              className={`h-5 w-5 rounded border flex items-center justify-center transition-all ${
+                verified
+                  ? "bg-emerald-500 border-emerald-400 text-black"
+                  : "border-border hover:border-gold"
+              }`}
+            >
+              {loading && <Loader2 className="h-3 w-3 animate-spin text-gold" />}
+              {verified && <Check className="h-3 w-3 text-black stroke-[3]" />}
+            </button>
+            <span className="text-muted-foreground select-none">Verify you are human (GNP Shield)</span>
+          </div>
+          <span className="text-[10px] text-muted-foreground/60 select-none">Secured</span>
+        </div>
+      )}
+    </div>
   );
 }

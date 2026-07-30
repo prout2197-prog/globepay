@@ -15,6 +15,8 @@ export type SiteSettings = {
   currency: { code: string; symbol: string };
   bonuses: { signup_bonus: number; referral_bonus: number };
   fees: { withdrawal_percent: number; transfer_percent: number; deposit_percent: number };
+  captcha: { enabled: boolean; site_key: string | null; secret_key: string | null };
+  cookies: { consent_enabled: boolean; privacy_policy_url: string | null; expiry_days: number };
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -27,6 +29,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   currency: { code: "USD", symbol: "$" },
   bonuses: { signup_bonus: 100, referral_bonus: 100 },
   fees: { withdrawal_percent: 1.5, transfer_percent: 0, deposit_percent: 0 },
+  captcha: { enabled: false, site_key: "", secret_key: "" },
+  cookies: { consent_enabled: true, privacy_policy_url: "/privacy", expiry_days: 30 },
 };
 
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(
@@ -58,6 +62,8 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(
       currency: { ...DEFAULT_SETTINGS.currency, ...((map.currency as object) ?? {}) },
       bonuses: { ...DEFAULT_SETTINGS.bonuses, ...((map.bonuses as object) ?? {}) },
       fees: { ...DEFAULT_SETTINGS.fees, ...((map.fees as object) ?? {}) },
+      captcha: { ...DEFAULT_SETTINGS.captcha, ...((map.captcha as object) ?? {}) },
+      cookies: { ...DEFAULT_SETTINGS.cookies, ...((map.cookies as object) ?? {}) },
     };
   },
 );

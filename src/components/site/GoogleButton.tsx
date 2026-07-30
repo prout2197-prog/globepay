@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useOperation } from "@/components/feedback/OperationFeedback";
 import { Button } from "@/components/ui/button";
-import { lovable } from "@/integrations/lovable/index";
+import { supabase } from "@/integrations/supabase/client";
 
 export function GoogleButton({ label = "Continue with Google" }: { label?: string }) {
   const [busy, setBusy] = useState(false);
@@ -12,20 +12,27 @@ export function GoogleButton({ label = "Continue with Google" }: { label?: strin
     setBusy(true);
     const outcome = await op.run({
       title: "Google sign-in",
-      success: "Signed in with Google.",
+      success: "Redirecting to Google...",
       action: async () => {
-        const result = await lovable.auth.signInWithOAuth("google", {
-          redirect_uri: window.location.origin,
+        const { data, error } = await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo: `${window.location.origin}/dashboard`,
+          },
         });
-        if (result.error) {
-          throw new Error("Google sign-in could not be started. Please try again.");
+        if (error) {
+          throw new Error(error.message);
         }
-        return result;
+        if (data?.url) {
+          window.location.assign(data.url);
+          return { redirected: true };
+        }
+        return { redirected: false };
       },
-      onAcknowledge: () => window.location.assign("/dashboard"),
+      onAcknowledge: () => {},
     });
     setBusy(false);
-    if (outcome?.redirected) return; // browser is navigating to Google
+    if (outcome?.redirected) return;
   }
 
   return (
