@@ -1,9 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState, useId } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { motion } from "motion/react";
-import { Loader2, Settings, ShieldAlert, Award, Percent, Globe } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/button";
@@ -11,282 +10,100 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useOperation } from "@/components/feedback/OperationFeedback";
 import { adminSaveSettings } from "@/lib/admin.functions";
-import { getSiteSettings, SiteSettings, DEFAULT_SETTINGS } from "@/lib/settings.functions";
+import { DEFAULT_SETTINGS, siteSettingsQuery, type SiteSettings } from "@/lib/settings.functions";
 
 export const Route = createFileRoute("/admin/settings")({
   head: () => ({
     meta: [
-      { title: "Site Settings | Admin Console" },
-      { name: "description", content: "Configure global branding, base currencies, promotions, and fee rates." },
+      { title: "Site Settings | Global Next Pay Admin" },
+      { name: "description", content: "Brand, currency, fees and bonus configuration for the platform." },
+      { property: "og:title", content: "Site Settings | Global Next Pay Admin" },
+      { property: "og:description", content: "Brand, currency, fees and bonus configuration for the platform." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: AdminSettingsPage,
+  component: SettingsPage,
 });
 
-function AdminSettingsPage() {
-  const qc = useQueryClient();
+function SettingsPage() {
+  const save = useServerFn(adminSaveSettings);
   const op = useOperation();
-  const getSettings = useServerFn(getSiteSettings);
-  const saveSettings = useServerFn(adminSaveSettings);
-
-  const { data, isLoading } = useQuery({
-    queryKey: ["site-settings"],
-    queryFn: () => getSettings(),
-  });
-
-  // Local state for settings form
-  const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
+  const qc = useQueryClient();
+  const query = useQuery(siteSettingsQuery());
+  const [form, setForm] = useState<SiteSettings>(DEFAULT_SETTINGS);
 
   useEffect(() => {
-    if (data) {
-      setSettings(data);
-    }
-  }, [data]);
+    if (query.data) setForm(query.data);
+  }, [query.data]);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    await op.run({
-      title: "Save global configurations",
-      success: "Site configurations successfully saved and updated.",
+  function submit() {
+    void op.run({
+      title: "Save site settings",
+      success: "Settings updated across the platform.",
       action: async () => {
-        await saveSettings(settings);
+        await save({ data: form });
       },
-      onAcknowledge: () => {
-        qc.invalidateQueries({ queryKey: ["site-settings"] });
-      },
+      onAcknowledge: () => void qc.invalidateQueries({ queryKey: ["site-settings"] }),
     });
   }
 
-  if (isLoading) {
-    return (
-      <AdminShell title="Site Settings">
+  return (
+    <AdminShell title="Site settings" subtitle="Brand, currency, fees and member bonuses">
+      {query.isLoading ? (
         <div className="grid place-items-center py-24">
           <Loader2 className="h-6 w-6 animate-spin text-gold" />
         </div>
-      </AdminShell>
-    );
-  }
+      ) : (
+        <div className="grid max-w-3xl gap-6">
+          <Section title="Brand">
+            <Field label="Name" value={form.brand.name} onChange={(v) => setForm({ ...form, brand: { ...form.brand, name: v } })} />
+            <Field label="Short name" value={form.brand.short_name} onChange={(v) => setForm({ ...form, brand: { ...form.brand, short_name: v } })} />
+            <Field label="Tagline" value={form.brand.tagline} onChange={(v) => setForm({ ...form, brand: { ...form.brand, tagline: v } })} />
+            <Field label="Support email" value={form.brand.support_email} onChange={(v) => setForm({ ...form, brand: { ...form.brand, support_email: v } })} />
+          </Section>
 
-  return (
-    <AdminShell title="Site Settings" subtitle="Configure system parameters, branding identities, invite programs, and processing fees">
-      <AdminSettingsPageContent>
-        <form onSubmit={handleSubmit} className="space-y-8 max-w-4xl">
-        {/* Branding Configuration */}
-        <section className="surface-glass rounded-2xl border p-6 space-y-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-gold flex items-center gap-2">
-            <Globe className="h-4 w-4" /> Global Identity
-          </h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="brand-name">Platform Corporate Name</Label>
-              <Input
-                id="brand-name"
-                value={settings.brand.name}
-                onChange={(e) => setSettings(p => ({
-                  ...p,
-                  brand: { ...p.brand, name: e.target.value }
-                }))}
-                required
-              />
-            </div>
-            
-            <div className="space-y-1.5">
-              <Label htmlFor="brand-short">Short Name (Abbreviation)</Label>
-              <Input
-                id="brand-short"
-                value={settings.brand.short_name}
-                onChange={(e) => setSettings(p => ({
-                  ...p,
-                  brand: { ...p.brand, short_name: e.target.value }
-                }))}
-                required
-              />
-            </div>
+          <Section title="Currency">
+            <Field label="Code" value={form.currency.code} onChange={(v) => setForm({ ...form, currency: { ...form.currency, code: v.toUpperCase() } })} />
+            <Field label="Symbol" value={form.currency.symbol} onChange={(v) => setForm({ ...form, currency: { ...form.currency, symbol: v } })} />
+          </Section>
 
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="brand-tagline">Brand Tagline</Label>
-              <Input
-                id="brand-tagline"
-                value={settings.brand.tagline}
-                onChange={(e) => setSettings(p => ({
-                  ...p,
-                  brand: { ...p.brand, tagline: e.target.value }
-                }))}
-                required
-              />
-            </div>
+          <Section title="Bonuses">
+            <Field label="Signup bonus" value={String(form.bonuses.signup_bonus)} onChange={(v) => setForm({ ...form, bonuses: { ...form.bonuses, signup_bonus: Number(v) || 0 } })} />
+            <Field label="Referral bonus" value={String(form.bonuses.referral_bonus)} onChange={(v) => setForm({ ...form, bonuses: { ...form.bonuses, referral_bonus: Number(v) || 0 } })} />
+          </Section>
 
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="brand-support">Helpdesk / Compliance Support Email</Label>
-              <Input
-                id="brand-support"
-                type="email"
-                value={settings.brand.support_email}
-                onChange={(e) => setSettings(p => ({
-                  ...p,
-                  brand: { ...p.brand, support_email: e.target.value }
-                }))}
-                required
-              />
-            </div>
-          </div>
-        </section>
+          <Section title="Fees (%)">
+            <Field label="Deposit" value={String(form.fees.deposit_percent)} onChange={(v) => setForm({ ...form, fees: { ...form.fees, deposit_percent: Number(v) || 0 } })} />
+            <Field label="Withdrawal" value={String(form.fees.withdrawal_percent)} onChange={(v) => setForm({ ...form, fees: { ...form.fees, withdrawal_percent: Number(v) || 0 } })} />
+            <Field label="Transfer" value={String(form.fees.transfer_percent)} onChange={(v) => setForm({ ...form, fees: { ...form.fees, transfer_percent: Number(v) || 0 } })} />
+          </Section>
 
-        {/* Currency Settings */}
-        <section className="surface-glass rounded-2xl border p-6 space-y-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-gold flex items-center gap-2">
-            <Settings className="h-4 w-4" /> Currency Operations
-          </h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="curr-code">Primary Currency ISO Code</Label>
-              <Input
-                id="curr-code"
-                placeholder="USD, EUR, GBP"
-                value={settings.currency.code}
-                onChange={(e) => setSettings(p => ({
-                  ...p,
-                  currency: { ...p.currency, code: e.target.value.toUpperCase().trim() }
-                }))}
-                maxLength={3}
-                required
-              />
-            </div>
-            
-            <div className="space-y-1.5">
-              <Label htmlFor="curr-sym">Currency Symbol</Label>
-              <Input
-                id="curr-sym"
-                placeholder="$, €, £"
-                value={settings.currency.symbol}
-                onChange={(e) => setSettings(p => ({
-                  ...p,
-                  currency: { ...p.currency, symbol: e.target.value.trim() }
-                }))}
-                required
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Promo Incentives */}
-        <section className="surface-glass rounded-2xl border p-6 space-y-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-gold flex items-center gap-2">
-            <Award className="h-4 w-4" /> Affiliate & Onboarding Incentives
-          </h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="bonus-signup">New Signup Reward ({settings.currency.symbol})</Label>
-              <Input
-                id="bonus-signup"
-                type="number"
-                min="0"
-                value={settings.bonuses.signup_bonus}
-                onChange={(e) => setSettings(p => ({
-                  ...p,
-                  bonuses: { ...p.bonuses, signup_bonus: parseFloat(e.target.value) || 0 }
-                }))}
-                required
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="bonus-refer">Referral Credit Reward ({settings.currency.symbol})</Label>
-              <Input
-                id="bonus-refer"
-                type="number"
-                min="0"
-                value={settings.bonuses.referral_bonus}
-                onChange={(e) => setSettings(p => ({
-                  ...p,
-                  bonuses: { ...p.bonuses, referral_bonus: parseFloat(e.target.value) || 0 }
-                }))}
-                required
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Service Fees */}
-        <section className="surface-glass rounded-2xl border p-6 space-y-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-gold flex items-center gap-2">
-            <Percent className="h-4 w-4" /> Processing Rates
-          </h3>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="fee-withdraw">Withdrawal Processing Fee (%)</Label>
-              <Input
-                id="fee-withdraw"
-                type="number"
-                step="0.01"
-                min="0"
-                max="100"
-                value={settings.fees.withdrawal_percent}
-                onChange={(e) => setSettings(p => ({
-                  ...p,
-                  fees: { ...p.fees, withdrawal_percent: parseFloat(e.target.value) || 0 }
-                }))}
-                required
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="fee-transfer">Peer Transfer Processing Fee (%)</Label>
-              <Input
-                id="fee-transfer"
-                type="number"
-                step="0.01"
-                min="0"
-                max="100"
-                value={settings.fees.transfer_percent}
-                onChange={(e) => setSettings(p => ({
-                  ...p,
-                  fees: { ...p.fees, transfer_percent: parseFloat(e.target.value) || 0 }
-                }))}
-                required
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="fee-deposit">Deposit Gateway Fee (%)</Label>
-              <Input
-                id="fee-deposit"
-                type="number"
-                step="0.01"
-                min="0"
-                max="100"
-                value={settings.fees.deposit_percent}
-                onChange={(e) => setSettings(p => ({
-                  ...p,
-                  fees: { ...p.fees, deposit_percent: parseFloat(e.target.value) || 0 }
-                }))}
-                required
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Submit Actions */}
-        <div className="flex justify-end pt-4">
-          <Button type="submit" variant="gilt" size="lg" className="w-full sm:w-auto px-12">
-            Publish Platform Configurations
+          <Button variant="gilt" size="lg" onClick={submit}>
+            Save settings
           </Button>
         </div>
-      </form>
-      </AdminSettingsPageContent>
+      )}
     </AdminShell>
   );
 }
 
-// Wrap inside container for local scope/motion transitions
-function AdminSettingsPageContent({ children }: { children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-    >
-      {children}
-    </motion.div>
+    <section className="surface-glass rounded-2xl border p-5">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">{children}</div>
+    </section>
+  );
+}
+
+function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const id = useId();
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} value={value} onChange={(e) => onChange(e.target.value)} className="focus-visible:ring-2 focus-visible:ring-gold" />
+    </div>
   );
 }

@@ -1,55 +1,50 @@
-# Global Next Pay — Phase 1: Landing, Guest Pages & Enterprise Auth
+## Goal
 
-Building the public face and the account-creation spine first, on a real backend, so later phases (dashboard, card system, admin panel) plug straight in.
+Import `prout2197-prog/globepay` into this project, stand it up on a fresh Lovable Cloud backend with seed data, then finish and enhance the product: user management, send/request money, card generator, KYC, admin queues, gateway builder, card tiers, mining, site settings, and a lucky wheel.
 
-## Design system
+## Step 1 — Import the code
 
-Emerald Prestige, locked as the project's token set:
-- Deep emerald `#064e3b` → `#0d7a5f` gradients, champagne gold `#c9a84c` accents, warm ivory `#f5f0e0` surfaces, near-black depth layers.
-- Typography: Urbanist/Epilogue-style geometric headings with a refined body face; tight tracking on display sizes.
-- Motion: Framer Motion throughout — scroll-linked parallax, staggered reveals, magnetic buttons, spring-based card tilt. Restrained, expensive-feeling, never bouncy.
-- shadcn components restyled through variants (no default shadcn look), all colors as semantic tokens in `src/styles.css`.
+Download the repo at `main` and copy everything except git metadata: `src/` (routes, components, lib, hooks, integrations, assets), `supabase/migrations`, `public/`, `components.json`, and the extra dependencies from its `package.json`. `src/routeTree.gen.ts` regenerates automatically; this project's placeholder `src/routes/index.tsx` is replaced by the GlobePay landing page.
 
-## What gets built
+## Step 2 — Fresh Cloud backend
 
-### 1. Landing page (`/`)
-- Hero: layered 3D depth scene — a tilted, gold-edged virtual card floating over an emerald gradient with animated light sweep, glow, and subtle grain; parallax on scroll and pointer.
-- Trust band, feature grid (global payouts, virtual cards, crypto rails, mining plans, business loans), animated stats counters, card-tier showcase carousel, security/compliance section, FAQ accordion, CTA band, full footer.
-- Backgrounds and section imagery via generated premium imagery (abstract finance, city-night, card macro), stored as app assets.
+Enable Lovable Cloud and replay the repo's 7 migrations (profiles, `user_roles` + `has_role()`, kyc_submissions, site_settings, plus the wallet/transaction/card/mining/gateway tables), verifying GRANTs and RLS on every public table. Add a private KYC/proof-of-payment storage bucket. Enable email/password + Google sign-in.
 
-### 2. Guest pages
-`/about`, `/features`, `/cards`, `/pricing`, `/security`, `/contact`, `/legal/terms`, `/legal/privacy` — each its own route with its own SEO metadata, sharing a glass-morphic sticky nav and footer.
+Seed via migration INSERTs: site settings (Global Next Pay / USD), card tiers, mining plans, sample manual gateways (one bank, one crypto), and lucky-wheel prize segments — so every screen has data on first load. Old accounts and balances don't transfer; you sign up fresh and I grant your first account the `admin` role.
 
-### 3. Enterprise registration flow (`/auth/register`)
-Multi-step animated wizard with progress rail:
-1. **Account type** — Personal / Corporate (animated selector).
-2. **Country** — drives which KYC/profile fields appear later.
-3. **Identity** — name, DOB, phone with country dialing code, corporate fields (company name, reg. no., incorporation date) when Corporate.
-4. **Credentials** — email, strong-password meter, confirm.
-5. **Verify** — email confirmation, then landing in the account area.
+## Step 3 — Audit
 
-Country-aware validation: a config map defines per-country ID document types, tax/ID number labels and regex, address format, and phone rules. Zod schemas built dynamically from that map, validated client- and server-side.
+Run the app signed-in end to end, screen by screen, and produce a defect list before fixing. Everything below then gets built or repaired against that list.
 
-### 4. Login & recovery
-`/auth/login` with animated split-screen layout, `/auth/forgot-password`, `/auth/reset-password`, email verification landing. Session-aware header (Sign in → account menu). Google sign-in alongside email/password.
+## Step 4 — User money features
 
-### 5. Backend foundation (Lovable Cloud)
-Tables created now so later phases build on them:
-- `profiles` — identity, account type, country, phone, corporate details; auto-created on signup via trigger.
-- `user_roles` + `app_role` enum + `has_role()` security-definer function (roles never on profiles).
-- `kyc_submissions` — status, country, document metadata, review notes (form UI lands in Phase 2).
-- `site_settings` — brand name, currency, logo, signup bonus, fee config; seeded with "Global Next Pay" / USD so admin can change it later, and read by the landing/header.
-All with explicit GRANTs, RLS enabled, and owner-scoped policies. Private storage bucket for KYC documents.
+- **Send money** — transfer to another user by email/account tag, recipient lookup + confirmation step, fee applied from site settings, balance and card-activation checks, both sides see the transaction.
+- **Request money** — create a request to another user, requester/recipient inboxes, accept (debits and credits atomically) or decline, notifications and status history.
+- **Card generator** — issue a virtual card from a tier: generated number/expiry/CVV, premium card art with the holder's name, tier limits and pricing charged from the wallet, freeze/unfreeze and reveal-details flow.
+- **Deposit** — gateway list driven by admin config, dynamic fields (bank details vs crypto address + QR + copy), proof-of-payment upload, request enters the admin queue, approval credits the wallet.
+- **Withdraw** — payout method entry, balance and locked-funds checks, request queue, approval debits / rejection refunds.
+- **KYC** — document upload to the private bucket, country-aware required documents, submission server function, status on the dashboard progression rail, resubmission after rejection.
+- **Mining** — buy a plan, active contract with accrual, payout to wallet, history.
+- **Lucky wheel** — spin page with animated wheel, admin-configured prize segments and weights, daily/earned spin limits, prizes credited to the wallet with a transaction record, spin history. Server-side draw only — the client never decides the outcome.
 
-### 6. Gated account shell
-`/dashboard` under an authenticated layout showing a welcome state plus the mandated progression rail: **Verify email → Complete KYC → Activate card → Unlock wallet operations**. Deposit/withdraw/transfer entries render locked until card activation, enforcing the rule from the start (real screens arrive in Phase 2).
+## Step 5 — Admin console
+
+- **User management** — searchable list, per-user detail (profile, KYC, wallet, cards, transactions, spins), balance adjustment with audit trail, suspend/enable, role grants.
+- **Queues** — deposits, withdrawals, KYC, and money requests with approve/reject + notes; each action performs the matching ledger movement.
+- **Gateway builder** — create/edit manual gateways: type (bank vs crypto), custom field definitions, QR/address, instructions, enable/disable, ordering.
+- **Card tiers** — CRUD for name, price, limits, perks, art style, active flag.
+- **Mining plans** — CRUD for price, rate, duration, active flag.
+- **Lucky wheel config** — segments, prize values, weights, spin cost/limits.
+- **Site settings** — brand, currency, logo, signup bonus, fees, referral/bonus config.
 
 ## Technical notes
-- TanStack Start routes; protected pages under `_authenticated/`, all public/guest pages top-level with SSR and per-route `head()`.
-- Signup profile/KYC writes go through `createServerFn` with `requireSupabaseAuth`; country rules validated server-side, never trusted from the client.
-- Brand name and currency read from `site_settings`, not hardcoded, so the future admin settings panel controls them.
-- Roles table + `has_role()` in place now so the admin panel gate is a one-line addition later.
 
-## Follow-up phases (planned, not built yet)
-- **Phase 2** — User dashboard: wallet, virtual card generator with random premium card art + user name, deposit/withdraw with dynamic manual-gateway forms, wallet transfer, KYC submission, mining plans, transactions.
-- **Phase 3** — Admin panel: user management and impersonation-style viewers, card tiers with prices/features, mining plans, deposit/withdrawal/KYC queues, dynamic gateway builder (bank fields vs crypto QR + copyable address), site config, bonuses and fees.
+- Every admin server function verifies the caller server-side with `has_role('admin')` before touching `supabaseAdmin`; never from client state.
+- Money in integer cents; every balance change goes through a server function writing a ledger row — no client-side balance writes. Transfers/approvals use a single SQL function so debit and credit can't half-apply.
+- New tables get explicit GRANTs and owner-scoped RLS, with admin access via `has_role`.
+- Protected pages under the managed `_authenticated` gate; marketing routes keep SSR and their own `head()` metadata.
+- Keep the Emerald Prestige token set — no hardcoded colors.
+
+## Sequencing
+
+Steps 1–3 first, then I report the defect list and work Step 4 and Step 5 in reviewable batches (money movement → cards/KYC → admin queues/builders → lucky wheel and polish).

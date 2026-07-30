@@ -16,12 +16,14 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminCardsRouteImport } from './routes/admin/cards'
 import { Route as AdminGatewaysRouteImport } from './routes/admin/gateways'
 import { Route as AdminKycRouteImport } from './routes/admin/kyc'
-import { Route as AdminProductsRouteImport } from './routes/admin/products'
-import { Route as AdminRequestsRouteImport } from './routes/admin/requests'
+import { Route as AdminMiningRouteImport } from './routes/admin/mining'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
+import { Route as AdminTransactionsRouteImport } from './routes/admin/transactions'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
+import { Route as AdminWheelRouteImport } from './routes/admin/wheel'
 import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
@@ -31,9 +33,11 @@ import { Route as DashboardCardsRouteImport } from './routes/dashboard/cards'
 import { Route as DashboardDepositRouteImport } from './routes/dashboard/deposit'
 import { Route as DashboardKycRouteImport } from './routes/dashboard/kyc'
 import { Route as DashboardMiningRouteImport } from './routes/dashboard/mining'
+import { Route as DashboardRequestsRouteImport } from './routes/dashboard/requests'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
 import { Route as DashboardTransactionsRouteImport } from './routes/dashboard/transactions'
 import { Route as DashboardTransferRouteImport } from './routes/dashboard/transfer'
+import { Route as DashboardWheelRouteImport } from './routes/dashboard/wheel'
 import { Route as DashboardWithdrawRouteImport } from './routes/dashboard/withdraw'
 import { Route as LegalPrivacyRouteImport } from './routes/legal/privacy'
 import { Route as LegalTermsRouteImport } from './routes/legal/terms'
@@ -73,6 +77,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminCardsRoute = AdminCardsRouteImport.update({
+  id: '/admin/cards',
+  path: '/admin/cards',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminGatewaysRoute = AdminGatewaysRouteImport.update({
   id: '/admin/gateways',
   path: '/admin/gateways',
@@ -83,14 +92,9 @@ const AdminKycRoute = AdminKycRouteImport.update({
   path: '/admin/kyc',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminProductsRoute = AdminProductsRouteImport.update({
-  id: '/admin/products',
-  path: '/admin/products',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRequestsRoute = AdminRequestsRouteImport.update({
-  id: '/admin/requests',
-  path: '/admin/requests',
+const AdminMiningRoute = AdminMiningRouteImport.update({
+  id: '/admin/mining',
+  path: '/admin/mining',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
@@ -98,9 +102,19 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
   path: '/admin/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminTransactionsRoute = AdminTransactionsRouteImport.update({
+  id: '/admin/transactions',
+  path: '/admin/transactions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/admin/users',
   path: '/admin/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminWheelRoute = AdminWheelRouteImport.update({
+  id: '/admin/wheel',
+  path: '/admin/wheel',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
@@ -148,6 +162,11 @@ const DashboardMiningRoute = DashboardMiningRouteImport.update({
   path: '/dashboard/mining',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardRequestsRoute = DashboardRequestsRouteImport.update({
+  id: '/dashboard/requests',
+  path: '/dashboard/requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   id: '/dashboard/settings',
   path: '/dashboard/settings',
@@ -161,6 +180,11 @@ const DashboardTransactionsRoute = DashboardTransactionsRouteImport.update({
 const DashboardTransferRoute = DashboardTransferRouteImport.update({
   id: '/dashboard/transfer',
   path: '/dashboard/transfer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardWheelRoute = DashboardWheelRouteImport.update({
+  id: '/dashboard/wheel',
+  path: '/dashboard/wheel',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardWithdrawRoute = DashboardWithdrawRouteImport.update({
@@ -186,12 +210,14 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/features': typeof FeaturesRoute
   '/pricing': typeof PricingRoute
+  '/admin/cards': typeof AdminCardsRoute
   '/admin/gateways': typeof AdminGatewaysRoute
   '/admin/kyc': typeof AdminKycRoute
-  '/admin/products': typeof AdminProductsRoute
-  '/admin/requests': typeof AdminRequestsRoute
+  '/admin/mining': typeof AdminMiningRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/wheel': typeof AdminWheelRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
@@ -200,9 +226,11 @@ export interface FileRoutesByFullPath {
   '/dashboard/deposit': typeof DashboardDepositRoute
   '/dashboard/kyc': typeof DashboardKycRoute
   '/dashboard/mining': typeof DashboardMiningRoute
+  '/dashboard/requests': typeof DashboardRequestsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/transactions': typeof DashboardTransactionsRoute
   '/dashboard/transfer': typeof DashboardTransferRoute
+  '/dashboard/wheel': typeof DashboardWheelRoute
   '/dashboard/withdraw': typeof DashboardWithdrawRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
@@ -216,12 +244,14 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/features': typeof FeaturesRoute
   '/pricing': typeof PricingRoute
+  '/admin/cards': typeof AdminCardsRoute
   '/admin/gateways': typeof AdminGatewaysRoute
   '/admin/kyc': typeof AdminKycRoute
-  '/admin/products': typeof AdminProductsRoute
-  '/admin/requests': typeof AdminRequestsRoute
+  '/admin/mining': typeof AdminMiningRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/wheel': typeof AdminWheelRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
@@ -230,9 +260,11 @@ export interface FileRoutesByTo {
   '/dashboard/deposit': typeof DashboardDepositRoute
   '/dashboard/kyc': typeof DashboardKycRoute
   '/dashboard/mining': typeof DashboardMiningRoute
+  '/dashboard/requests': typeof DashboardRequestsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/transactions': typeof DashboardTransactionsRoute
   '/dashboard/transfer': typeof DashboardTransferRoute
+  '/dashboard/wheel': typeof DashboardWheelRoute
   '/dashboard/withdraw': typeof DashboardWithdrawRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
@@ -247,12 +279,14 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/features': typeof FeaturesRoute
   '/pricing': typeof PricingRoute
+  '/admin/cards': typeof AdminCardsRoute
   '/admin/gateways': typeof AdminGatewaysRoute
   '/admin/kyc': typeof AdminKycRoute
-  '/admin/products': typeof AdminProductsRoute
-  '/admin/requests': typeof AdminRequestsRoute
+  '/admin/mining': typeof AdminMiningRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/wheel': typeof AdminWheelRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
@@ -261,9 +295,11 @@ export interface FileRoutesById {
   '/dashboard/deposit': typeof DashboardDepositRoute
   '/dashboard/kyc': typeof DashboardKycRoute
   '/dashboard/mining': typeof DashboardMiningRoute
+  '/dashboard/requests': typeof DashboardRequestsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/transactions': typeof DashboardTransactionsRoute
   '/dashboard/transfer': typeof DashboardTransferRoute
+  '/dashboard/wheel': typeof DashboardWheelRoute
   '/dashboard/withdraw': typeof DashboardWithdrawRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
@@ -279,12 +315,14 @@ export interface FileRouteTypes {
     | '/contact'
     | '/features'
     | '/pricing'
+    | '/admin/cards'
     | '/admin/gateways'
     | '/admin/kyc'
-    | '/admin/products'
-    | '/admin/requests'
+    | '/admin/mining'
     | '/admin/settings'
+    | '/admin/transactions'
     | '/admin/users'
+    | '/admin/wheel'
     | '/auth/forgot-password'
     | '/auth/login'
     | '/auth/register'
@@ -293,9 +331,11 @@ export interface FileRouteTypes {
     | '/dashboard/deposit'
     | '/dashboard/kyc'
     | '/dashboard/mining'
+    | '/dashboard/requests'
     | '/dashboard/settings'
     | '/dashboard/transactions'
     | '/dashboard/transfer'
+    | '/dashboard/wheel'
     | '/dashboard/withdraw'
     | '/legal/privacy'
     | '/legal/terms'
@@ -309,12 +349,14 @@ export interface FileRouteTypes {
     | '/contact'
     | '/features'
     | '/pricing'
+    | '/admin/cards'
     | '/admin/gateways'
     | '/admin/kyc'
-    | '/admin/products'
-    | '/admin/requests'
+    | '/admin/mining'
     | '/admin/settings'
+    | '/admin/transactions'
     | '/admin/users'
+    | '/admin/wheel'
     | '/auth/forgot-password'
     | '/auth/login'
     | '/auth/register'
@@ -323,9 +365,11 @@ export interface FileRouteTypes {
     | '/dashboard/deposit'
     | '/dashboard/kyc'
     | '/dashboard/mining'
+    | '/dashboard/requests'
     | '/dashboard/settings'
     | '/dashboard/transactions'
     | '/dashboard/transfer'
+    | '/dashboard/wheel'
     | '/dashboard/withdraw'
     | '/legal/privacy'
     | '/legal/terms'
@@ -339,12 +383,14 @@ export interface FileRouteTypes {
     | '/contact'
     | '/features'
     | '/pricing'
+    | '/admin/cards'
     | '/admin/gateways'
     | '/admin/kyc'
-    | '/admin/products'
-    | '/admin/requests'
+    | '/admin/mining'
     | '/admin/settings'
+    | '/admin/transactions'
     | '/admin/users'
+    | '/admin/wheel'
     | '/auth/forgot-password'
     | '/auth/login'
     | '/auth/register'
@@ -353,9 +399,11 @@ export interface FileRouteTypes {
     | '/dashboard/deposit'
     | '/dashboard/kyc'
     | '/dashboard/mining'
+    | '/dashboard/requests'
     | '/dashboard/settings'
     | '/dashboard/transactions'
     | '/dashboard/transfer'
+    | '/dashboard/wheel'
     | '/dashboard/withdraw'
     | '/legal/privacy'
     | '/legal/terms'
@@ -370,12 +418,14 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   FeaturesRoute: typeof FeaturesRoute
   PricingRoute: typeof PricingRoute
+  AdminCardsRoute: typeof AdminCardsRoute
   AdminGatewaysRoute: typeof AdminGatewaysRoute
   AdminKycRoute: typeof AdminKycRoute
-  AdminProductsRoute: typeof AdminProductsRoute
-  AdminRequestsRoute: typeof AdminRequestsRoute
+  AdminMiningRoute: typeof AdminMiningRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminTransactionsRoute: typeof AdminTransactionsRoute
   AdminUsersRoute: typeof AdminUsersRoute
+  AdminWheelRoute: typeof AdminWheelRoute
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
@@ -384,9 +434,11 @@ export interface RootRouteChildren {
   DashboardDepositRoute: typeof DashboardDepositRoute
   DashboardKycRoute: typeof DashboardKycRoute
   DashboardMiningRoute: typeof DashboardMiningRoute
+  DashboardRequestsRoute: typeof DashboardRequestsRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
   DashboardTransactionsRoute: typeof DashboardTransactionsRoute
   DashboardTransferRoute: typeof DashboardTransferRoute
+  DashboardWheelRoute: typeof DashboardWheelRoute
   DashboardWithdrawRoute: typeof DashboardWithdrawRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
@@ -445,6 +497,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/cards': {
+      id: '/admin/cards'
+      path: '/admin/cards'
+      fullPath: '/admin/cards'
+      preLoaderRoute: typeof AdminCardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/gateways': {
       id: '/admin/gateways'
       path: '/admin/gateways'
@@ -459,18 +518,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminKycRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/products': {
-      id: '/admin/products'
-      path: '/admin/products'
-      fullPath: '/admin/products'
-      preLoaderRoute: typeof AdminProductsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/requests': {
-      id: '/admin/requests'
-      path: '/admin/requests'
-      fullPath: '/admin/requests'
-      preLoaderRoute: typeof AdminRequestsRouteImport
+    '/admin/mining': {
+      id: '/admin/mining'
+      path: '/admin/mining'
+      fullPath: '/admin/mining'
+      preLoaderRoute: typeof AdminMiningRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/settings': {
@@ -480,11 +532,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/transactions': {
+      id: '/admin/transactions'
+      path: '/admin/transactions'
+      fullPath: '/admin/transactions'
+      preLoaderRoute: typeof AdminTransactionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/users': {
       id: '/admin/users'
       path: '/admin/users'
       fullPath: '/admin/users'
       preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/wheel': {
+      id: '/admin/wheel'
+      path: '/admin/wheel'
+      fullPath: '/admin/wheel'
+      preLoaderRoute: typeof AdminWheelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/forgot-password': {
@@ -550,6 +616,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardMiningRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/requests': {
+      id: '/dashboard/requests'
+      path: '/dashboard/requests'
+      fullPath: '/dashboard/requests'
+      preLoaderRoute: typeof DashboardRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/settings': {
       id: '/dashboard/settings'
       path: '/dashboard/settings'
@@ -569,6 +642,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard/transfer'
       fullPath: '/dashboard/transfer'
       preLoaderRoute: typeof DashboardTransferRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/wheel': {
+      id: '/dashboard/wheel'
+      path: '/dashboard/wheel'
+      fullPath: '/dashboard/wheel'
+      preLoaderRoute: typeof DashboardWheelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/withdraw': {
@@ -602,12 +682,14 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   FeaturesRoute: FeaturesRoute,
   PricingRoute: PricingRoute,
+  AdminCardsRoute: AdminCardsRoute,
   AdminGatewaysRoute: AdminGatewaysRoute,
   AdminKycRoute: AdminKycRoute,
-  AdminProductsRoute: AdminProductsRoute,
-  AdminRequestsRoute: AdminRequestsRoute,
+  AdminMiningRoute: AdminMiningRoute,
   AdminSettingsRoute: AdminSettingsRoute,
+  AdminTransactionsRoute: AdminTransactionsRoute,
   AdminUsersRoute: AdminUsersRoute,
+  AdminWheelRoute: AdminWheelRoute,
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRegisterRoute: AuthRegisterRoute,
@@ -616,9 +698,11 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardDepositRoute: DashboardDepositRoute,
   DashboardKycRoute: DashboardKycRoute,
   DashboardMiningRoute: DashboardMiningRoute,
+  DashboardRequestsRoute: DashboardRequestsRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
   DashboardTransactionsRoute: DashboardTransactionsRoute,
   DashboardTransferRoute: DashboardTransferRoute,
+  DashboardWheelRoute: DashboardWheelRoute,
   DashboardWithdrawRoute: DashboardWithdrawRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,

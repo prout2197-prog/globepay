@@ -255,6 +255,45 @@ export type Database = {
           },
         ]
       }
+      money_requests: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          decided_at: string | null
+          id: string
+          note: string | null
+          payer_id: string
+          requester_id: string
+          status: Database["public"]["Enums"]["money_request_status"]
+          updated_at: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          currency?: string
+          decided_at?: string | null
+          id?: string
+          note?: string | null
+          payer_id: string
+          requester_id: string
+          status?: Database["public"]["Enums"]["money_request_status"]
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          decided_at?: string | null
+          id?: string
+          note?: string | null
+          payer_id?: string
+          requester_id?: string
+          status?: Database["public"]["Enums"]["money_request_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       payment_methods: {
         Row: {
           code: string
@@ -592,6 +631,77 @@ export type Database = {
         }
         Relationships: []
       }
+      wheel_segments: {
+        Row: {
+          color: string
+          created_at: string
+          id: string
+          is_active: boolean
+          label: string
+          prize_cents: number
+          sort_order: number
+          updated_at: string
+          weight: number
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          label: string
+          prize_cents?: number
+          sort_order?: number
+          updated_at?: string
+          weight?: number
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          label?: string
+          prize_cents?: number
+          sort_order?: number
+          updated_at?: string
+          weight?: number
+        }
+        Relationships: []
+      }
+      wheel_spins: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          prize_cents: number
+          segment_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label: string
+          prize_cents?: number
+          segment_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          prize_cents?: number
+          segment_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wheel_spins_segment_id_fkey"
+            columns: ["segment_id"]
+            isOneToOne: false
+            referencedRelation: "wheel_segments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -616,7 +726,11 @@ export type Database = {
         }
       }
       admin_review_kyc: {
-        Args: { _decision: string; _notes?: string; _submission_id: string }
+        Args: {
+          _decision: Database["public"]["Enums"]["kyc_status"]
+          _notes?: string
+          _submission_id: string
+        }
         Returns: {
           back_path: string | null
           country_code: string
@@ -644,7 +758,11 @@ export type Database = {
         }
       }
       admin_review_transaction: {
-        Args: { _admin_note?: string; _decision: string; _tx_id: string }
+        Args: {
+          _admin_note?: string
+          _decision: Database["public"]["Enums"]["tx_status"]
+          _tx_id: string
+        }
         Returns: {
           admin_note: string | null
           amount_cents: number
@@ -689,6 +807,47 @@ export type Database = {
         }
         Returns: boolean
       }
+      respond_money_request: {
+        Args: {
+          _decision: Database["public"]["Enums"]["money_request_status"]
+          _request_id: string
+        }
+        Returns: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          decided_at: string | null
+          id: string
+          note: string | null
+          payer_id: string
+          requester_id: string
+          status: Database["public"]["Enums"]["money_request_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "money_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      spin_wheel: {
+        Args: never
+        Returns: {
+          created_at: string
+          id: string
+          label: string
+          prize_cents: number
+          segment_id: string | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "wheel_spins"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       account_type: "personal" | "corporate"
@@ -697,6 +856,7 @@ export type Database = {
       gateway_kind: "deposit" | "withdrawal"
       gateway_type: "bank" | "crypto" | "ewallet" | "other"
       kyc_status: "not_started" | "pending" | "approved" | "rejected"
+      money_request_status: "pending" | "approved" | "declined" | "cancelled"
       subscription_status: "pending" | "active" | "completed" | "cancelled"
       tx_status: "pending" | "approved" | "rejected" | "completed" | "cancelled"
       tx_type:
@@ -842,6 +1002,7 @@ export const Constants = {
       gateway_kind: ["deposit", "withdrawal"],
       gateway_type: ["bank", "crypto", "ewallet", "other"],
       kyc_status: ["not_started", "pending", "approved", "rejected"],
+      money_request_status: ["pending", "approved", "declined", "cancelled"],
       subscription_status: ["pending", "active", "completed", "cancelled"],
       tx_status: ["pending", "approved", "rejected", "completed", "cancelled"],
       tx_type: [

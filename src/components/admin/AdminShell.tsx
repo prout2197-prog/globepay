@@ -3,18 +3,20 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "motion/react";
 import {
+  Banknote,
+  BadgeCheck,
+  CreditCard,
   Gauge,
+  Landmark,
   Loader2,
   LogOut,
   Menu,
-  ShieldCheck,
-  X,
-  Users,
-  Wallet,
-  FileCheck,
-  Layers,
-  Cpu,
+  Pickaxe,
   Settings,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  X,
 } from "lucide-react";
 
 import { Logo } from "@/components/site/Logo";
@@ -28,11 +30,13 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { to: "/admin", label: "Console", icon: Gauge },
   { to: "/admin/users", label: "Users", icon: Users },
-  { to: "/admin/requests", label: "Money Requests", icon: Wallet },
-  { to: "/admin/kyc", label: "KYC Queue", icon: FileCheck },
-  { to: "/admin/gateways", label: "Gateways", icon: Layers },
-  { to: "/admin/products", label: "Products", icon: Cpu },
-  { to: "/admin/settings", label: "Site Settings", icon: Settings },
+  { to: "/admin/transactions", label: "Money queue", icon: Banknote },
+  { to: "/admin/kyc", label: "Verification", icon: BadgeCheck },
+  { to: "/admin/gateways", label: "Gateways", icon: Landmark },
+  { to: "/admin/cards", label: "Card tiers", icon: CreditCard },
+  { to: "/admin/mining", label: "Mining plans", icon: Pickaxe },
+  { to: "/admin/wheel", label: "Lucky wheel", icon: Sparkles },
+  { to: "/admin/settings", label: "Site settings", icon: Settings },
 ] as const;
 
 function AdminGate({ children }: { children: ReactNode }) {
@@ -118,11 +122,11 @@ export function AdminShell({
   }
 
   const sidebar = (
-    <div className="flex h-full flex-col gap-2 p-5">
-      <Link to="/" className="mb-1 inline-flex" aria-label="Home">
+    <div className="flex h-full flex-col gap-2 p-5" role="navigation" aria-label="Administrative Navigation">
+      <Link to="/" className="mb-1 inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-lg" aria-label="Global Next Pay Home">
         <Logo />
       </Link>
-      <p className="mb-5 text-[11px] uppercase tracking-[0.22em] text-gold">Admin console</p>
+      <p className="mb-5 text-[11px] uppercase tracking-[0.22em] text-gold font-medium">Admin console</p>
       <nav className="flex flex-1 flex-col gap-1">
         {NAV.map((item) => {
           const active = pathname === item.to;
@@ -131,27 +135,28 @@ export function AdminShell({
               key={item.to}
               to={item.to}
               onClick={() => setOpen(false)}
+              aria-label={`Go to ${item.label}`}
               className={cn(
-                "group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors",
+                "group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold",
                 active
                   ? "bg-secondary text-foreground"
                   : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
               )}
             >
-              <item.icon className={cn("h-4 w-4", active && "text-gold")} />
+              <item.icon className={cn("h-4 w-4", active && "text-gold")} aria-hidden="true" />
               {item.label}
             </Link>
           );
         })}
       </nav>
-      <Button asChild variant="ghost" size="lg" className="justify-start gap-3">
-        <Link to="/dashboard">
-          <Gauge className="h-4 w-4" />
+      <Button asChild variant="ghost" size="lg" className="justify-start gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+        <Link to="/dashboard" aria-label="Go to User Dashboard">
+          <Gauge className="h-4 w-4" aria-hidden="true" />
           User dashboard
         </Link>
       </Button>
-      <Button variant="ghost" size="lg" className="justify-start gap-3" onClick={signOut}>
-        <LogOut className="h-4 w-4" />
+      <Button variant="ghost" size="lg" className="justify-start gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold" onClick={signOut} aria-label="Sign Out">
+        <LogOut className="h-4 w-4" aria-hidden="true" />
         Sign out
       </Button>
     </div>

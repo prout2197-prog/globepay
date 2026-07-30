@@ -11,6 +11,8 @@ import {
   Pickaxe,
   Receipt,
   Settings,
+  Sparkles,
+  HandCoins,
   Wallet,
   X,
 } from "lucide-react";
@@ -27,6 +29,8 @@ const NAV = [
   { to: "/dashboard/deposit", label: "Deposit", icon: Wallet },
   { to: "/dashboard/withdraw", label: "Withdraw", icon: ArrowLeftRight },
   { to: "/dashboard/transfer", label: "Transfer", icon: ArrowLeftRight },
+  { to: "/dashboard/requests", label: "Requests", icon: HandCoins },
+  { to: "/dashboard/wheel", label: "Lucky wheel", icon: Sparkles },
   { to: "/dashboard/mining", label: "Mining", icon: Pickaxe },
   { to: "/dashboard/transactions", label: "Transactions", icon: Receipt },
   { to: "/dashboard/kyc", label: "Verification", icon: BadgeCheck },

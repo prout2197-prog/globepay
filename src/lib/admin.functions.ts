@@ -9,14 +9,26 @@ export type AdminKyc = Database["public"]["Tables"]["kyc_submissions"]["Row"];
 export type AdminGateway = Database["public"]["Tables"]["payment_methods"]["Row"];
 export type AdminCardProduct = Database["public"]["Tables"]["card_products"]["Row"];
 export type AdminMiningPlan = Database["public"]["Tables"]["mining_plans"]["Row"];
+export type AdminWheelSegment = Database["public"]["Tables"]["wheel_segments"]["Row"];
 
 async function assertAdmin(context: { supabase: any; userId: string }) {
-  const { data, error } = await context.supabase.rpc("has_role", {
-    _user_id: context.userId,
-    _role: "admin",
-  });
-  if (error) throw new Error(error.message);
-  if (!data) throw new Error("You do not have administrator access.");
+  try {
+    const { data, error } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (error) {
+      console.error(`[Admin Auth Error] has_role RPC failed for user ${context.userId}:`, error);
+      throw new Error(`Authorization check failed: ${error.message}`);
+    }
+    if (!data) {
+      console.warn(`[Admin Auth Forbidden] User ${context.userId} attempted admin access without 'admin' role.`);
+      throw new Error("You do not have administrator access.");
+    }
+  } catch (err: any) {
+    console.error(`[Admin Auth System Failure] Unexpected error checking admin status:`, err);
+    throw err;
+  }
 }
 
 /** Whether the caller is an admin, and whether any admin exists at all. */
@@ -462,6 +474,61 @@ export const adminSaveSettings = createServerFn({ method: "POST" })
       updated_at: new Date().toISOString(),
     }));
     const { error } = await context.supabase.from("site_settings").upsert(rows, { onConflict: "key" });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/* ------------------------------------------------------------ lucky wheel */
+
+const segmentSchema = z.object({
+  id: z.string().uuid().optional(),
+  label: z.string().trim().min(1).max(40),
+  prize_cents: z.number().int().nonnegative(),
+  weight: z.number().int().min(0).max(1000),
+  color: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour such as #0f766e"),
+  is_active: z.boolean(),
+  sort_order: z.number().int().min(0).max(999),
+});
+
+export const adminListWheelSegments = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const [{ data, error }, { data: spins }] = await Promise.all([
+      context.supabase.from("wheel_segments").select("*").order("sort_order", { ascending: true }),
+      context.supabase
+        .from("wheel_spins")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(30),
+    ]);
+    if (error) throw new Error(error.message);
+    return {
+      segments: (data ?? []) as AdminWheelSegment[],
+      recentSpins: spins ?? [],
+    };
+  });
+
+export const adminSaveWheelSegment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => segmentSchema.parse(raw))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { id, ...payload } = data;
+    const query = id
+      ? context.supabase.from("wheel_segments").update(payload).eq("id", id).select("*").single()
+      : context.supabase.from("wheel_segments").insert(payload).select("*").single();
+    const { data: row, error } = await query;
+    if (error) throw new Error(error.message);
+    return row as AdminWheelSegment;
+  });
+
+export const adminDeleteWheelSegment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { error } = await context.supabase.from("wheel_segments").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
