@@ -9,6 +9,12 @@ import {
   Menu,
   ShieldCheck,
   X,
+  Users,
+  Wallet,
+  FileCheck,
+  Layers,
+  Cpu,
+  Settings,
 } from "lucide-react";
 
 import { Logo } from "@/components/site/Logo";
@@ -21,6 +27,12 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { to: "/admin", label: "Console", icon: Gauge },
+  { to: "/admin/users", label: "Users", icon: Users },
+  { to: "/admin/requests", label: "Money Requests", icon: Wallet },
+  { to: "/admin/kyc", label: "KYC Queue", icon: FileCheck },
+  { to: "/admin/gateways", label: "Gateways", icon: Layers },
+  { to: "/admin/products", label: "Products", icon: Cpu },
+  { to: "/admin/settings", label: "Site Settings", icon: Settings },
 ] as const;
 
 function AdminGate({ children }: { children: ReactNode }) {
